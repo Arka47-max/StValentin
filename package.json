@@ -20,7 +20,8 @@
   "homepage": "https://github.com/Arka47-max/StValentin#readme",
   "dependencies": {
     "express": "^4.22.3",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "ws": "^8.23.2"
   },
   "devDependencies": {
     "supertest": "^7.3.2"
