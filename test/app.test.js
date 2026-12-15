@@ -10,13 +10,15 @@ const { createApp } = require('../src/app');
 const { createRng } = require('../src/slop');
 
 function nouvelleApp() {
-  const dataFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'lovegpt-app-')), 'data.json');
-  return { app: createApp({ dataFile, rng: createRng(1) }), dataFile };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lovegpt-app-'));
+  const dataFile = path.join(dir, 'data.json');
+  const scoresFile = path.join(dir, 'scores.json');
+  return { app: createApp({ dataFile, scoresFile, rng: createRng(1) }), dataFile, scoresFile };
 }
 
 test('les 3 pages répondent 200', async () => {
   const { app } = nouvelleApp();
-  for (const url of ['/', '/generateur', '/mur']) {
+  for (const url of ['/', '/generateur', '/mur', '/jeu']) {
     const res = await request(app).get(url);
     assert.equal(res.status, 200, url);
     assert.match(res.text, /LoveGPT/);
@@ -80,4 +82,43 @@ test('liker un id inconnu renvoie 404', async () => {
 test('une page inconnue renvoie 404', async () => {
   const { app } = nouvelleApp();
   await request(app).get('/nimporte-quoi').expect(404);
+});
+
+test('les fichiers du jeu et three.js sont servis', async () => {
+  const { app } = nouvelleApp();
+  for (const url of ['/js/jeu.js', '/js/moteur.js', '/vendor/three/three.module.js']) {
+    const res = await request(app).get(url);
+    assert.equal(res.status, 200, url);
+    assert.match(res.headers['content-type'], /javascript/);
+  }
+});
+
+test('POST /api/scores enregistre un score recalculé par le serveur', async () => {
+  const { app, scoresFile } = nouvelleApp();
+  const res = await request(app).post('/api/scores')
+    .send({ pseudo: 'Sacha', coeurs: 10, temps: 100, morts: 2, score: 999999 });
+  assert.equal(res.status, 201);
+  assert.equal(res.body.score, 1000 + 2000 - 50); // le score envoyé par le client est ignoré
+  const data = JSON.parse(fs.readFileSync(scoresFile, 'utf8'));
+  assert.equal(data[0].pseudo, 'Sacha');
+
+  const top = await request(app).get('/api/scores');
+  assert.equal(top.body[0].score, 2950);
+  const page = await request(app).get('/jeu');
+  assert.match(page.text, /Sacha — 2950/);
+});
+
+test('POST /api/scores invalide renvoie 400 avec les erreurs', async () => {
+  const { app, scoresFile } = nouvelleApp();
+  const res = await request(app).post('/api/scores').send({ pseudo: '', coeurs: 'x', temps: 1, morts: -3 });
+  assert.equal(res.status, 400);
+  assert.deepEqual(Object.keys(res.body.erreurs).sort(), ['coeurs', 'morts', 'pseudo', 'temps']);
+  assert.equal(fs.existsSync(scoresFile), false);
+});
+
+test('le pseudo est échappé dans la page du jeu', async () => {
+  const { app, scoresFile } = nouvelleApp();
+  fs.writeFileSync(scoresFile, JSON.stringify([{ id: '1', date: '2026-01-01', pseudo: '<script>x</script>', score: 5, temps: 10 }]));
+  const page = await request(app).get('/jeu');
+  assert.doesNotMatch(page.text, /<script>x<\/script>/);
 });
