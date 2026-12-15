@@ -1,0 +1,69 @@
+:root {
+  --rose: #e63964;
+  --violet: #7c3aed;
+  --deep: #ad1457;
+  --cream: #fff5f7;
+  --texte: #2d1b2e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(circle at 10% 0%, #ffe0ea 0, transparent 40%),
+              radial-gradient(circle at 90% 10%, #ede4ff 0, transparent 40%), var(--cream);
+  color: var(--texte);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.6;
+}
+header {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+  padding: 1rem 2rem; background: rgba(255,255,255,.7); backdrop-filter: blur(10px);
+  position: sticky; top: 0; border-bottom: 1px solid #f6d3dc; z-index: 10;
+}
+.logo { font-weight: 800; font-size: 1.3rem; text-decoration: none; color: var(--deep); }
+.logo span { background: linear-gradient(90deg, var(--rose), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+nav { display: flex; gap: .5rem; flex-wrap: wrap; }
+nav a { text-decoration: none; color: var(--texte); padding: .4rem .9rem; border-radius: 999px; }
+nav a:hover, nav a.actif { background: var(--rose); color: #fff; }
+main { flex: 1; width: 100%; max-width: 1000px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+footer { text-align: center; padding: 1.5rem; font-size: .85rem; color: #8a6a78; }
+h1 { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.15; margin-bottom: 1rem; }
+.lead { font-size: 1.1rem; color: #5b4553; margin-bottom: 1.5rem; max-width: 700px; }
+.grad { background: linear-gradient(90deg, var(--rose), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.badge { display: inline-block; background: #fff; border: 1px solid #f3b6c6; padding: .3rem .9rem; border-radius: 999px; font-size: .85rem; margin-bottom: 1rem; }
+.hero { text-align: center; padding: 2rem 0; }
+.hero .lead { margin-inline: auto; }
+.btn {
+  display: inline-block; border: 0; cursor: pointer; text-decoration: none; font-size: 1rem; font-weight: 700;
+  color: #fff; padding: .85rem 1.6rem; border-radius: 999px;
+  background: linear-gradient(90deg, var(--rose), var(--violet));
+  box-shadow: 0 8px 24px rgba(230,57,100,.3); transition: transform .15s;
+}
+.btn:hover { transform: translateY(-2px) scale(1.02); }
+.btn.secondaire { background: #fff; color: var(--deep); box-shadow: none; border: 2px solid var(--rose); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 2rem 0; }
+.stats div, .cartes article, .formulaire, .resultat, .carte-decl {
+  background: #fff; border-radius: 20px; padding: 1.5rem; box-shadow: 0 6px 30px rgba(173,20,87,.08);
+}
+.stats div { text-align: center; }
+.stats strong { display: block; font-size: 2.2rem; color: var(--rose); }
+.cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.cartes h3 { margin-bottom: .4rem; }
+.formulaire { display: grid; gap: .8rem; max-width: 560px; }
+.formulaire label { display: grid; gap: .3rem; font-weight: 600; }
+.formulaire input, .formulaire select { font: inherit; padding: .7rem .9rem; border: 2px solid #f3cbd6; border-radius: 12px; }
+.formulaire input:focus, .formulaire select:focus { outline: none; border-color: var(--rose); }
+.formulaire input[type=range] { padding: 0; accent-color: var(--rose); }
+.erreur { color: #c1121f; font-size: .9rem; margin-top: -.4rem; }
+.resultat { margin-bottom: 2rem; border: 2px solid #f3b6c6; }
+.resultat .texte { font-size: 1.15rem; font-style: italic; margin: 1rem 0; }
+.score { margin-bottom: 1rem; }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.carte-decl header, .carte-decl footer { display: flex; justify-content: space-between; align-items: center; gap: .5rem; position: static; padding: 0; background: none; border: 0; backdrop-filter: none; }
+.carte-decl p { margin: .8rem 0; }
+.carte-decl footer { font-size: .9rem; color: #8a6a78; }
+.carte-decl button { border: 1px solid #f3b6c6; background: #fff5f7; border-radius: 999px; padding: .3rem .8rem; cursor: pointer; font: inherit; }
+.carte-decl button:hover { background: var(--rose); color: #fff; }
+.tag { font-size: .75rem; background: #f3e8ff; color: var(--violet); padding: .2rem .6rem; border-radius: 999px; white-space: nowrap; }
+.vide { font-style: italic; color: #8a6a78; }
