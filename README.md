@@ -43,11 +43,8 @@ npm test       # 27 tests
 
 1. Créer un compte sur https://render.com (« Sign in with GitHub »).
 2. **New → Web Service**, puis choisir ce repo.
-3. Render lit `render.yaml` ; sinon, remplir à la main :
-   - Runtime : `Node`
-   - Build Command : `npm install`
-   - Start Command : `npm start`
-   - Plan : `Free`
+3. Branche : `main`. Language : `Docker` (le `Dockerfile` du repo est utilisé) ou `Node`
+   avec Build Command `npm install` et Start Command `npm start`. Plan : `Free`.
 4. **Deploy** et la magie opère ✨ (URL du type `https://lovegpt-3000.onrender.com`).
 
 ⚠️ Sur le plan gratuit, le disque de Render est éphémère : les déclarations ajoutées
