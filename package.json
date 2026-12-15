@@ -1,0 +1,30 @@
+{
+  "name": "stvalentin",
+  "version": "1.0.0",
+  "description": "LoveGPT 3000 — générateur de déclarations d’amour 100% IA slop",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Arka47-max/StValentin.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Arka47-max/StValentin/issues"
+  },
+  "homepage": "https://github.com/Arka47-max/StValentin#readme",
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
