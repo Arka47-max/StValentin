@@ -5,17 +5,14 @@ const express = require('express');
 const { createStore } = require('./store');
 const { validerFormulaire } = require('./validation');
 const { genererDeclaration, scoreSlop } = require('./slop');
-const { createScores, validerScore } = require('./scores');
 const views = require('./views');
 
 function createApp({
   dataFile = path.join(__dirname, '..', 'data', 'declarations.json'),
-  scoresFile = path.join(__dirname, '..', 'data', 'scores.json'),
   rng = Math.random,
 } = {}) {
   const app = express();
   const store = createStore(dataFile);
-  const scores = createScores(scoresFile);
 
   app.use(express.urlencoded({ extended: false }));
   app.use(express.json());
@@ -48,16 +45,7 @@ function createApp({
     res.redirect(303, '/mur');
   });
 
-  app.get('/jeu', (req, res) => res.send(views.jeu(scores.top(10))));
-
-  app.get('/api/scores', (req, res) => res.json(scores.top(10)));
-
-  app.post('/api/scores', (req, res) => {
-    const { ok, erreurs, valeurs } = validerScore(req.body);
-    if (!ok) return res.status(400).json({ erreurs });
-    const entree = scores.ajouter(valeurs);
-    res.status(201).json({ pseudo: entree.pseudo, score: entree.score });
-  });
+  app.get('/jeu', (req, res) => res.send(views.jeu()));
 
   // Petite API JSON, pratique pour tester
   app.get('/api/declarations', (req, res) => res.json(store.toutes()));

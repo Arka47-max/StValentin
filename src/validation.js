@@ -33,4 +33,13 @@ function validerFormulaire(body = {}) {
   };
 }
 
-module.exports = { validerFormulaire };
+/** Pseudo du jeu : 1 à 16 caractères, lettres, chiffres, espaces, _ . - */
+function validerPseudo(valeur) {
+  const pseudo = String(valeur ?? '').trim();
+  if (!pseudo) return { ok: false, pseudo, erreur: 'Il faut un pseudo pour entrer dans le métavers.' };
+  if (pseudo.length > 16) return { ok: false, pseudo, erreur: 'Pseudo trop long (16 caractères max).' };
+  if (!/^[\p{L}\p{N}_ .-]+$/u.test(pseudo)) return { ok: false, pseudo, erreur: 'Lettres, chiffres, espaces, _ . et - uniquement.' };
+  return { ok: true, pseudo };
+}
+
+module.exports = { validerFormulaire, validerPseudo };

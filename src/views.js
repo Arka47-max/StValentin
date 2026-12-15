@@ -44,7 +44,7 @@ function accueil(stats) {
   <p class="lead">Dans un monde en perpétuelle mutation, il est important de noter que l’amour mérite lui aussi sa transformation digitale. LoveGPT 3000 exploite la puissance de l’IA générative pour créer des déclarations <em>disruptives</em>, <em>synergiques</em> et profondément <em>authentiques™</em>.</p>
   <div class="ctas">
     <a class="btn" href="/generateur">Générer ma déclaration 🚀</a>
-    <a class="btn secondaire" href="/jeu">Jouer à l’Obby d’Amour 🎮</a>
+    <a class="btn secondaire" href="/jeu">Jouer au Slop Tycoon ∞ 🎮</a>
   </div>
 </section>
 <section class="stats">
@@ -119,28 +119,31 @@ function mur(declarations) {
 <div class="grille">${items}</div>`);
 }
 
-function jeu(top) {
-  const classement = top.length
-    ? top.map((s, i) => `<li>${['🥇', '🥈', '🥉'][i] || `#${i + 1}`} ${escapeHtml(s.pseudo)} — ${Number(s.score) || 0}</li>`).join('')
-    : '<li>Personne encore. Sois le/la premier·e à entrer dans la légende ✨</li>';
-
-  const head = `<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}</script>
+function jeu() {
+  const head = `<script src="/shared/monde.js"></script>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js"}}</script>
 <script type="module" src="/js/jeu.js"></script>`;
 
-  return layout('Slop Obby d’Amour 3000', 'jeu', `
+  return layout('Slop Tycoon ∞', 'jeu', `
 <div class="jeu-entete">
-  <h1>Slop Obby d’Amour <span class="grad">3000</span></h1>
-  <p class="lead">Grimpe jusqu’au cœur géant doré. Évite les red flags 🚩 et les lasers de la friendzone. Ramasse des cœurs pour farmer de l’aura.</p>
+  <h1>Slop Tycoon <span class="grad">∞</span></h1>
+  <p class="lead">Ta parcelle, tes droppers, tes LoveCoins. Améliore ton usine à amour, grimpe l’obby infini pour des récompenses exponentielles, et flexe ton aura devant les autres joueurs en direct.</p>
 </div>
 <div class="jeu-zone">
   <div id="jeu" class="jeu-canvas">
     <div class="hud">
-      <span>❤️ <b id="hud-coeurs">0</b></span>
-      <span>⏱ <b id="hud-temps">0.0 s</b></span>
-      <span>💀 <b id="hud-morts">0</b></span>
-      <span>🏁 <b id="hud-etape">0</b></span>
-      <span>✨ Aura <b id="hud-aura">0</b></span>
+      <span>💸 <b id="hud-argent">0</b></span>
+      <span>📈 <b id="hud-revenu">0</b>/s</span>
+      <span>🏦 Banque <b id="hud-banque">0</b></span>
+      <span>🧗 Record <b id="hud-record">0</b></span>
+      <span>🌀 ×<b id="hud-multi">1</b></span>
+      <span>🟢 <b id="hud-en-ligne">0</b> en ligne</span>
     </div>
+    <div class="hud-actions">
+      <button type="button" data-tp="base">🏠 Ma base</button>
+      <button type="button" data-tp="obby">🧗 Obby</button>
+    </div>
+    <div id="emotes" class="emotes"></div>
     <div id="toasts" class="toasts" aria-live="polite"></div>
     <div class="tactile">
       <button data-tactile="gauche" aria-label="Gauche">◀</button>
@@ -151,35 +154,29 @@ function jeu(top) {
     </div>
     <div id="ecran-debut" class="ecran">
       <div class="ecran-boite">
-        <p class="badge">✨ Propulsé par un moteur physique génératif ✨</p>
-        <h2>Prêt·e à grimper vers l’amour ?</h2>
+        <p class="badge">✨ Métavers multijoueur propulsé par la blockchain de l’amour ✨</p>
+        <h2>Rejoins le Slop Tycoon ∞</h2>
         <ul class="aide">
-          <li><kbd>ZQSD</kbd> / <kbd>WASD</kbd> / flèches : se déplacer</li>
-          <li><kbd>Espace</kbd> : sauter</li>
-          <li>Clic glissé : tourner la caméra</li>
-          <li>🟥 Rouge = mortel · 🟦 Bleu = bouge · 🟪 Rose = checkpoint</li>
+          <li><kbd>ZQSD</kbd> / <kbd>WASD</kbd> / flèches : se déplacer · <kbd>Espace</kbd> : sauter</li>
+          <li>Clic glissé : caméra · molette : zoom</li>
+          <li>💸 Marche sur les boutons de ta parcelle pour acheter</li>
+          <li>🟩 Le bouton vert collecte la banque de tes droppers</li>
+          <li>🧗 L’obby infini paie à chaque checkpoint 🟪 · 🟥 = mortel</li>
         </ul>
-        <button class="btn" data-action="jouer">▶ Jouer</button>
-      </div>
-    </div>
-    <div id="ecran-fin" class="ecran" hidden>
-      <div class="ecran-boite">
-        <h2>💖 Tu as atteint le cœur géant ! 💖</h2>
-        <p>Score : <strong id="fin-score" class="gros">0</strong></p>
-        <p id="fin-detail"></p>
-        <form id="form-score" class="formulaire-score">
-          <label>Ton pseudo <input name="pseudo" maxlength="20" required placeholder="xX_Cupidon_Xx"></label>
-          <button class="btn" type="submit">Enregistrer mon score 🏆</button>
+        <form id="form-pseudo" class="formulaire-score" novalidate>
+          <label>Ton pseudo <input name="pseudo" maxlength="16" required placeholder="xX_Cupidon_Xx" autocomplete="nickname"></label>
+          <button class="btn" type="submit">▶ Jouer</button>
         </form>
-        <p id="form-message" class="erreur"></p>
-        <button class="btn secondaire" data-action="jouer">↻ Rejouer</button>
+        <p id="message-connexion" class="erreur"></p>
       </div>
     </div>
   </div>
   <aside class="classement">
-    <h2>🏆 Classement</h2>
-    <ol id="classement">${classement}</ol>
-    <p class="petit">Stocké dans <code>data/scores.json</code>. La blockchain, mais en mieux.</p>
+    <h2>🏆 Les plus riches</h2>
+    <ol id="classement"><li>Connexion au cloud émotionnel…</li></ol>
+    <h2>🟢 En ligne</h2>
+    <ul id="en-ligne" class="en-ligne"></ul>
+    <p class="petit">Progression sauvegardée dans <code>data/joueurs.json</code>. La blockchain, mais en mieux.</p>
   </aside>
 </div>`, { mainClass: 'large', head });
 }

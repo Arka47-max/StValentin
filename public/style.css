@@ -114,3 +114,18 @@ kbd { background: #f3e8ff; border: 1px solid #d8b4fe; border-radius: 6px; paddin
 .tactile .saut { width: 90px; background: rgba(255,79,154,.85); color: #fff; }
 @media (pointer: coarse) { .tactile { display: flex; gap: .4rem; } .tactile .saut { margin-left: auto; } }
 @media (max-width: 900px) { .jeu-zone { grid-template-columns: 1fr; } .jeu-canvas { aspect-ratio: 4 / 3; } }
+
+/* ─── Tycoon multijoueur ─── */
+.hud-actions { position: absolute; top: 56px; right: 12px; display: grid; gap: .4rem; }
+.hud-actions button, .emotes button {
+  border: 0; cursor: pointer; font: inherit; font-weight: 700; border-radius: 999px;
+  background: rgba(255,255,255,.85); color: var(--deep); padding: .35rem .8rem; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+}
+.hud-actions button:hover, .emotes button:hover { background: var(--rose); color: #fff; }
+.emotes { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: .3rem; justify-content: center; }
+.emotes button { font-size: .78rem; padding: .25rem .6rem; }
+@media (pointer: coarse) { .emotes { bottom: 76px; } }
+.en-ligne { list-style: none; display: grid; gap: .3rem; margin-bottom: .8rem; }
+.en-ligne li { padding: .3rem .6rem; border-radius: 10px; background: #fff5f7; border-left: 6px solid var(--c, var(--rose)); overflow-wrap: anywhere; }
+.classement h2 + ol, .classement h2 + ul { margin-top: .2rem; }
+.classement h2:not(:first-child) { margin-top: .6rem; }
