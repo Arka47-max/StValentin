@@ -25,6 +25,7 @@ ${head}
     ${lien('/generateur', 'Générateur', 'generateur')}
     ${lien('/mur', 'Le Mur', 'mur')}
     ${lien('/jeu', 'Jeu 🎮', 'jeu')}
+    ${lien('/tests', 'Tests ✅', 'tests')}
     ${lien('/valentine.html', 'Bonus 💝', 'bonus')}
   </nav>
 </header>
@@ -181,8 +182,57 @@ function jeu() {
 </div>`, { mainClass: 'large', head });
 }
 
+function tests(rapport) {
+  if (!rapport) {
+    return layout('Tests', 'tests', `
+<h1>Rapport des tests unitaires</h1>
+<p class="lead">Le rapport n’a pas encore été généré. Il est créé automatiquement pendant le déploiement,
+ou à la main avec <code>npm run rapport</code>.</p>`);
+  }
+
+  const pct = (v) => `${Number(v).toFixed(1)} %`;
+  const barre = (v) => `<span class="barre"><span style="width:${Math.max(0, Math.min(100, Number(v) || 0))}%"></span></span>`;
+  const cov = rapport.couverture;
+  const carte = (valeur, libelle, classe = '') => `<div class="${classe}"><strong>${escapeHtml(valeur)}</strong><span>${escapeHtml(libelle)}</span></div>`;
+
+  const lignesCouverture = rapport.fichiers.map((f) => `
+    <tr><td><code>${escapeHtml(f.fichier)}</code></td>
+      <td>${barre(f.lignes)} ${pct(f.lignes)}</td><td>${pct(f.branches)}</td><td>${pct(f.fonctions)}</td></tr>`).join('');
+
+  const listeTests = rapport.resultats.map((r) => `
+    <li class="${r.ok ? 'ok' : 'ko'}"><span>${r.ok ? '✔' : '✖'}</span> ${escapeHtml(r.nom)}${r.ms !== null ? ` <small>${r.ms.toFixed(1)} ms</small>` : ''}</li>`).join('');
+
+  return layout('Tests', 'tests', `
+<h1>Rapport des tests unitaires</h1>
+<p class="lead">Les ${rapport.tests} tests sont lancés automatiquement à chaque déploiement.
+Il est important de noter que ce rapport est 100 % authentique™ (même s’il est très vert ✨).</p>
+<p class="verdict ${rapport.vert ? 'vert' : 'rouge'}">${rapport.vert ? '✅ TOUT EST VERT' : '❌ DES TESTS ÉCHOUENT'}</p>
+<section class="stats">
+  ${carte(rapport.tests, 'tests')}
+  ${carte(rapport.reussis, 'réussis ✔')}
+  ${carte(rapport.echecs, 'échoués ✖', rapport.echecs ? 'rouge' : '')}
+  ${carte(`${(rapport.dureeMs / 1000).toFixed(1)} s`, 'durée')}
+  ${cov ? carte(pct(cov.lignes), 'des lignes couvertes') : ''}
+</section>
+<p class="petit">Généré le ${escapeHtml(rapport.date || '?')} · Node ${escapeHtml(rapport.node || '?')}</p>
+
+${cov ? `<h2>Couverture du code</h2>
+<div class="table-scroll"><table class="couverture">
+  <thead><tr><th>Fichier</th><th>Lignes</th><th>Branches</th><th>Fonctions</th></tr></thead>
+  <tbody>${lignesCouverture}</tbody>
+  <tfoot><tr><th>Total</th><th>${barre(cov.lignes)} ${pct(cov.lignes)}</th><th>${pct(cov.branches)}</th><th>${pct(cov.fonctions)}</th></tr></tfoot>
+</table></div>` : ''}
+
+<h2>Détail des ${rapport.resultats.length} tests</h2>
+<ul class="liste-tests">${listeTests}</ul>
+
+<details class="brut"><summary>Voir le rapport brut (sortie de la commande)</summary>
+<pre>${escapeHtml(rapport.texte)}</pre>
+</details>`);
+}
+
 function introuvable() {
   return layout('404', '', '<h1>404 — Même l’IA n’a pas trouvé cette page</h1><p><a class="btn" href="/">Retour à l’accueil</a></p>');
 }
 
-module.exports = { escapeHtml, accueil, generateur, mur, jeu, introuvable };
+module.exports = { escapeHtml, accueil, generateur, mur, jeu, tests, introuvable };
