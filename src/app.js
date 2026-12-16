@@ -5,10 +5,12 @@ const express = require('express');
 const { createStore } = require('./store');
 const { validerFormulaire } = require('./validation');
 const { genererDeclaration, scoreSlop } = require('./slop');
+const { lireRapport } = require('./rapport');
 const views = require('./views');
 
 function createApp({
   dataFile = path.join(__dirname, '..', 'data', 'declarations.json'),
+  rapportFile = path.join(__dirname, '..', 'rapport-tests.txt'),
   rng = Math.random,
 } = {}) {
   const app = express();
@@ -46,6 +48,9 @@ function createApp({
   });
 
   app.get('/jeu', (req, res) => res.send(views.jeu()));
+
+  // Rapport des tests unitaires, généré pendant le déploiement (voir Dockerfile)
+  app.get('/tests', (req, res) => res.send(views.tests(lireRapport(rapportFile))));
 
   // Petite API JSON, pratique pour tester
   app.get('/api/declarations', (req, res) => res.json(store.toutes()));

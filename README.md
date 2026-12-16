@@ -12,6 +12,7 @@ Générateur de déclarations d’amour **100 % IA slop** pour la Saint-Valentin
 | `/` | Accueil + statistiques |
 | `/generateur` | **Formulaire** : prénom, qualité, ton, niveau de slop (1–10) |
 | `/mur` | Toutes les déclarations générées, avec bouton 💖 |
+| `/tests` | **Rapport des tests unitaires** (généré à chaque déploiement) |
 | `/jeu` | **Slop Tycoon ∞** : tycoon + obby infini en 3D, **multijoueur** en temps réel |
 | `/valentine.html` | Bonus : la page « Veux-tu être ma Valentine ? » |
 | `/api/declarations` | Les déclarations en JSON |
@@ -31,6 +32,7 @@ src/slop.js          # générateur de slop + score de slop
 src/validation.js    # validation du formulaire
 src/store.js         # lecture / écriture du fichier JSON
 src/views.js         # HTML des pages
+src/rapport.js       # lecture du rapport des tests pour la page /tests
 src/economie.js      # économie du tycoon : prix, revenus, renaissance (testé)
 src/multijoueur.js   # serveur WebSocket : joueurs, parcelles, sauvegarde JSON
 public/shared/monde.js  # le monde (hub, parcelles, obby infini), partagé serveur/navigateur
@@ -45,7 +47,7 @@ scripts/rapport-tests.js  # rapport des tests en ligne de commande
 ```bash
 npm install
 npm start      # http://localhost:3000
-npm test       # 99 tests
+npm test       # 110 tests
 npm run rapport  # rapport détaillé + couverture du code (enregistré dans rapport-tests.txt)
 ```
 
@@ -64,6 +66,12 @@ Sous Windows, double-cliquer sur `rapport-tests.cmd` lance les tests et affiche 
 - **Anti-triche** : le serveur calcule l’argent, vérifie qu’on est bien sur le bouton ou le checkpoint.
 - Contrôles : **ZQSD / WASD / flèches**, **Espace** pour sauter, **clic glissé** et **molette** pour la caméra,
   boutons tactiles sur mobile.
+
+## Rapport des tests sur le site
+
+Pendant le déploiement, le `Dockerfile` lance `npm run rapport`. Le rapport obtenu
+(`rapport-tests.txt`) est affiché sur la page **/tests** : verdict, couverture du code
+et détail de chaque test. Un test rouge n’empêche pas le déploiement, mais il apparaît en rouge sur la page.
 
 ## Déployer sur Render
 
