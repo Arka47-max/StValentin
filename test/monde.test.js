@@ -112,3 +112,53 @@ test('dansZone tolère une petite marge', () => {
   assert.ok(!Monde.dansZone({ x: zone.x + 10, y: 1.5, z: zone.z }, zone));
   assert.ok(!Monde.dansZone({ x: zone.x, y: 40, z: zone.z }, zone));
 });
+
+test('monde.js fonctionne aussi comme script de navigateur (globalThis.Monde)', () => {
+  const vm = require('vm');
+  const fs = require('fs');
+  const code = fs.readFileSync(path.join(__dirname, '..', 'public', 'shared', 'monde.js'), 'utf8');
+  const contexte = vm.createContext({});
+  vm.runInContext(code, contexte);
+  assert.equal(typeof contexte.Monde.plateformesSegment, 'function');
+  assert.equal(contexte.Monde.PARCELLES.length, 8);
+});
+
+test('les droppers sont au-dessus du tapis, et le spawn sur la parcelle', () => {
+  const fixes = Monde.plateformesFixes();
+  for (let i = 0; i < Monde.PARCELLES.length; i++) {
+    const tapis = fixes.find((p) => p.id === `p${i}-tapis`);
+    const solParcelle = fixes.find((p) => p.id === `p${i}-sol`);
+    for (let k = 0; k < Monde.MAX_DROPPERS; k++) {
+      const d = Monde.positionDropper(i, k);
+      assert.ok(Math.abs(d.x - tapis.x) <= tapis.sx / 2 && Math.abs(d.z - tapis.z) <= tapis.sz / 2, `dropper ${k} parcelle ${i}`);
+      assert.ok(d.y > tapis.y + 2);
+    }
+    const s = Monde.spawnParcelle(i);
+    assert.ok(Math.abs(s.x - solParcelle.x) < 10 && Math.abs(s.z - solParcelle.z) < 10, `spawn parcelle ${i}`);
+    for (const z of Monde.zonesParcelle(i)) {
+      assert.ok(Math.abs(z.x - solParcelle.x) < 10 && Math.abs(z.z - solParcelle.z) < 10, `${z.id} hors parcelle`);
+    }
+  }
+});
+
+test('l’obby devient plus dur : plateformes plus petites, pièges plus nombreux', () => {
+  const stats = (debut) => {
+    const plats = [];
+    for (let n = debut; n < debut + 10; n++) plats.push(...Monde.plateformesSegment(n));
+    const chemin = plats.filter((p) => p.role === 'obby' && p.type !== 'mortel');
+    return {
+      taille: chemin.reduce((s, p) => s + p.sx, 0) / chemin.length,
+      pieges: plats.filter((p) => p.type === 'mortel' || p.type === 'mobile').length,
+    };
+  };
+  const facile = stats(1);
+  const dur = stats(30);
+  assert.ok(dur.taille < facile.taille - 0.5, `${dur.taille} vs ${facile.taille}`);
+  assert.ok(dur.pieges > facile.pieges);
+});
+
+test('le checkpoint 0 est le spawn du hub', () => {
+  assert.deepEqual(Monde.spawnCheckpoint(0), Monde.SPAWN);
+  assert.deepEqual(Monde.spawnCheckpoint(-5), Monde.SPAWN);
+  assert.equal(Monde.spawnCheckpoint(2).y, 2 * Monde.OBBY_PAS_Y + 1.5);
+});
