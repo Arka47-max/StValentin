@@ -82,3 +82,45 @@ test('formater façon jeu idle', () => {
   assert.equal(eco.formater(3_400_000), '3.40M');
   assert.equal(eco.formater(7e9), '7.00Md');
 });
+
+test('prix exacts des premiers achats', () => {
+  const e = eco.etatInitial();
+  assert.deepEqual(eco.prix(e), { dropper: 24, upgrader: 100, tapis: 60, renaissance: 50000 });
+});
+
+test('la collecte garde les centimes dans la banque', () => {
+  const e = eco.etatInitial();
+  e.banque = 10.75;
+  assert.equal(eco.collecter(e), 10);
+  assert.ok(Math.abs(e.banque - 0.75) < 1e-9);
+});
+
+test('upgrader et tapis ont aussi un niveau max', () => {
+  const e = { ...eco.etatInitial(), argent: 1e15 };
+  while (eco.acheter(e, 'upgrader').ok);
+  while (eco.acheter(e, 'tapis').ok);
+  assert.equal(e.upgrader, eco.MAX.upgrader);
+  assert.equal(e.tapis, eco.MAX.tapis);
+  assert.match(eco.acheter(e, 'tapis').raison, /max/);
+});
+
+test('la renaissance n’a pas de maximum et coûte de plus en plus cher', () => {
+  const e = eco.etatInitial();
+  let precedent = 0;
+  for (let r = 0; r < 5; r++) {
+    const p = eco.prix(e).renaissance;
+    assert.ok(p > precedent);
+    precedent = p;
+    e.argent = p;
+    assert.equal(eco.acheter(e, 'renaissance').ok, true);
+  }
+  assert.equal(e.renaissances, 5);
+  assert.equal(eco.multiplicateur(e), 6);
+});
+
+test('formater : zéro, négatifs, très grands nombres', () => {
+  assert.equal(eco.formater(0), '0');
+  assert.equal(eco.formater(12.9), '12');
+  assert.equal(eco.formater(-1500), '-1.50K');
+  assert.match(eco.formater(1e30), /Qi$/);
+});

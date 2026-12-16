@@ -37,6 +37,7 @@ public/shared/monde.js  # le monde (hub, parcelles, obby infini), partagé serve
 public/js/moteur.js  # physique : déplacements, collisions, zones (testé)
 public/js/jeu.js     # rendu 3D three.js, réseau, contrôles, HUD
 test/*.test.js       # tests unitaires
+scripts/rapport-tests.js  # rapport des tests en ligne de commande
 ```
 
 ## Lancer en local
@@ -44,8 +45,11 @@ test/*.test.js       # tests unitaires
 ```bash
 npm install
 npm start      # http://localhost:3000
-npm test       # 64 tests
+npm test       # 99 tests
+npm run rapport  # rapport détaillé + couverture du code (enregistré dans rapport-tests.txt)
 ```
+
+Sous Windows, double-cliquer sur `rapport-tests.cmd` lance les tests et affiche le rapport.
 
 ## Le jeu : Slop Tycoon ∞
 

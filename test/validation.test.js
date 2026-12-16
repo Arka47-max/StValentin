@@ -43,3 +43,16 @@ test('un body vide renvoie toutes les erreurs', () => {
   assert.equal(r.ok, false);
   assert.deepEqual(Object.keys(r.erreurs).sort(), ['niveau', 'prenom', 'qualite', 'ton']);
 });
+
+test('validerPseudo accepte les accents et les chiffres', () => {
+  const { validerPseudo } = require('../src/validation');
+  assert.deepEqual(validerPseudo('  Zoé_2026 '), { ok: true, pseudo: 'Zoé_2026' });
+  assert.equal(validerPseudo('a'.repeat(16)).ok, true);
+});
+
+test('validerPseudo refuse vide, trop long, HTML et emojis', () => {
+  const { validerPseudo } = require('../src/validation');
+  for (const p of ['', '   ', undefined, 'a'.repeat(17), '<b>', 'Cupidon💘', 'a/b']) {
+    assert.equal(validerPseudo(p).ok, false, `pseudo accepté : ${p}`);
+  }
+});

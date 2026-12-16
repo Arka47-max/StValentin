@@ -92,3 +92,44 @@ test('une plateforme mobile emporte le joueur', async () => {
   assert.ok(Math.abs(j.pos.x - p.x) < 0.05, `joueur ${j.pos.x} / plateforme ${p.x}`);
   assert.ok(j.pos.x > 0.5);
 });
+
+test('se cogner la tête contre un plafond arrête la montée', async () => {
+  const m = await charger();
+  const plafond = sol({ y: 4, sy: 1 }); // dessous du plafond à y = 3.5
+  const plats = [sol(), plafond];
+  const j = m.creerJoueur({ x: 0, y: 1.6, z: 0 });
+  simuler(m, j, plats, repos, 0.2);
+  m.pas(j, { ...repos, saut: true }, 1 / 60, plats);
+  let hauteurMax = 0;
+  for (let t = 0; t < 1; t += 1 / 60) {
+    m.pas(j, repos, 1 / 60, plats);
+    hauteurMax = Math.max(hauteurMax, j.pos.y);
+  }
+  assert.ok(hauteurMax <= 3.5 - m.DEMI.y + 0.01, `tête à ${hauteurMax + m.DEMI.y}`);
+  assert.equal(j.auSol, true); // retombé au sol
+});
+
+test('directionDeplacement : diagonale normalisée et rotation de la caméra', async () => {
+  const m = await charger();
+  const diag = m.directionDeplacement(1, 1, 0);
+  assert.ok(Math.abs(Math.hypot(diag.x, diag.z) - 1) < 1e-9);
+  const tourne = m.directionDeplacement(1, 0, Math.PI / 2); // caméra tournée d'un quart de tour
+  assert.ok(Math.abs(tourne.x + 1) < 1e-9 && Math.abs(tourne.z) < 1e-9);
+  const immobile = m.directionDeplacement(0, 0, 1);
+  assert.ok(immobile.x === 0 && immobile.z === 0); // 0 ou -0, peu importe
+});
+
+test('un gros dt est limité (pas de traversée des plateformes)', async () => {
+  const m = await charger();
+  const j = m.creerJoueur({ x: 0, y: 1.6, z: 0 });
+  m.pas(j, repos, 5, [sol()]); // 5 secondes d'un coup (onglet en arrière-plan)
+  assert.ok(j.pos.y > 0.5, `y=${j.pos.y}`);
+});
+
+test('un checkpoint déjà passé ne se redéclenche pas', async () => {
+  const m = await charger();
+  const cp = sol({ type: 'checkpoint', etape: 1 });
+  const j = m.creerJoueur({ x: 0, y: 1.6, z: 0 }, 3);
+  assert.ok(!simuler(m, j, [cp], repos, 0.5).some((e) => e.checkpoint));
+  assert.equal(j.etape, 3);
+});

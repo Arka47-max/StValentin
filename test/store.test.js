@@ -49,3 +49,18 @@ test('toutes() trie de la plus récente à la plus ancienne', () => {
   ]));
   assert.deepEqual(createStore(f).toutes().map((d) => d.id), ['b', 'a']);
 });
+
+test('un fichier JSON qui n’est pas une liste donne une liste vide', () => {
+  const f = fichierTemp();
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, '{"pas":"une liste"}');
+  assert.deepEqual(createStore(f).toutes(), []);
+});
+
+test('un fichier JSON corrompu fait une erreur (on ne l’écrase pas en silence)', () => {
+  const f = fichierTemp();
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, '{oups');
+  assert.throws(() => createStore(f).toutes(), SyntaxError);
+  assert.equal(fs.readFileSync(f, 'utf8'), '{oups');
+});

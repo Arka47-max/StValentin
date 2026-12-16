@@ -99,3 +99,46 @@ test('la page du jeu charge le monde, three.js et le formulaire de pseudo', asyn
   assert.match(res.text, /importmap/);
   assert.match(res.text, /id="form-pseudo"/);
 });
+
+test('/api/declarations renvoie du JSON trié du plus récent au plus ancien', async () => {
+  const { app } = nouvelleApp();
+  for (const prenom of ['Un', 'Deux']) {
+    await request(app).post('/generateur').type('form').send({ prenom, qualite: 'humour', ton: 'poetique', niveau: '5' });
+    await new Promise((r) => setTimeout(r, 5));
+  }
+  const res = await request(app).get('/api/declarations').expect('Content-Type', /json/);
+  assert.deepEqual(res.body.map((d) => d.prenom), ['Deux', 'Un']);
+});
+
+test('l’accueil affiche les statistiques calculées depuis le JSON', async () => {
+  const { app, dataFile } = nouvelleApp();
+  fs.writeFileSync(dataFile, JSON.stringify([
+    { id: 'a', date: '2026-02-14', likes: 3, score: 40 },
+    { id: 'b', date: '2026-02-13', likes: 2, score: 60 },
+  ]));
+  const res = await request(app).get('/');
+  assert.match(res.text, /<strong>2<\/strong><span>déclarations/);
+  assert.match(res.text, /<strong>5<\/strong><span>cœurs/);
+  assert.match(res.text, /<strong>50%<\/strong>/);
+});
+
+test('un formulaire invalide garde les valeurs déjà saisies', async () => {
+  const { app } = nouvelleApp();
+  const res = await request(app).post('/generateur').type('form')
+    .send({ prenom: 'Léa', qualite: '', ton: 'quantique', niveau: '9' });
+  assert.equal(res.status, 400);
+  assert.match(res.text, /value="Léa"/);
+  assert.match(res.text, /<option value="quantique" selected>/);
+});
+
+test('le menu indique la page active', async () => {
+  const { app } = nouvelleApp();
+  const res = await request(app).get('/mur');
+  assert.match(res.text, /<a href="\/mur" class="actif">/);
+});
+
+test('escapeHtml échappe les 5 caractères dangereux', () => {
+  const { escapeHtml } = require('../src/views');
+  assert.equal(escapeHtml(`<a href="x" onclick='y'>&</a>`), '&lt;a href=&quot;x&quot; onclick=&#39;y&#39;&gt;&amp;&lt;/a&gt;');
+  assert.equal(escapeHtml(null), '');
+});
